@@ -1,6 +1,6 @@
-# CipherWave
+# Cipher
 
-CipherWave is a client-side React, Vite, and TypeScript playground for a reversible text transform. It maps symbols through a custom 95-character alphabet, applies a modular sine wave, and packs the values into a keyed Base85 representation. The browser performs all encoding and decoding locally.
+Cipher is a client-side React, Vite, and TypeScript playground for a reversible text transform. It maps symbols through a custom 95-character alphabet, applies a modular sine wave, and packs the values into a keyed Base85 representation. The browser performs all encoding and decoding locally.
 
 ## The four stages
 

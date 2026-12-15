@@ -7,7 +7,7 @@ type Mode = 'encrypt' | 'decrypt'
 function App() {
   const [mode, setMode] = useState<Mode>('encrypt')
   const [input, setInput] = useState('THE SIGNAL IS IN THE STATIC.')
-  const [key, setKey] = useState('cipherwave-01')
+  const [key, setKey] = useState('cipher-01')
   const [amp, setAmp] = useState(25)
   const [freq, setFreq] = useState(0.8)
   const [patristocrat, setPatristocrat] = useState(false)
@@ -23,7 +23,7 @@ function App() {
   return <main className="min-h-screen px-4 pb-12 pt-7 sm:px-7 lg:px-10">
     <div className="mx-auto max-w-[1440px]">
       <header className="mb-8 flex items-center justify-between border-b border-slate-800/80 pb-5">
-        <a href="#top" className="flex items-center gap-3" aria-label="CipherWave home"><span className="grid h-10 w-10 place-items-center rounded-xl border border-mint/25 bg-mint/10 text-mint"><Waves size={21}/></span><span><span className="block font-semibold tracking-tight text-white">Cipher<span className="text-mint">Wave</span></span><span className="text-[10px] uppercase tracking-[.22em] text-slate-500">WAVE ENCRYPTION LAB</span></span></a>
+        <a href="#top" className="flex items-center gap-3" aria-label="Cipher home"><span className="grid h-10 w-10 place-items-center rounded-xl border border-mint/25 bg-mint/10 text-mint"><Waves size={21}/></span><span><span className="block font-semibold tracking-tight text-white">Cipher</span><span className="text-[10px] uppercase tracking-[.22em] text-slate-500">WAVE ENCRYPTION LAB</span></span></a>
         <div className="hidden items-center gap-2 rounded-full border border-slate-800 bg-slate-900/70 px-3 py-1.5 text-[11px] text-slate-400 sm:flex"><span className="h-1.5 w-1.5 rounded-full bg-mint shadow-[0_0_8px_#6ee7c2]"/>ALL PROCESSING STAYS IN YOUR BROWSER</div>
       </header>
 

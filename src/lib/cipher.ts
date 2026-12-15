@@ -3,7 +3,7 @@ export const BASE85_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijkl
 export type WavePoint = { index: number; char: string; inputVal: number; transformedVal: number }
 export type EncryptResult = { normalizedText: string; hex: string; binary: string; points: WavePoint[]; ciphertext: string }
 
-if (ALPHABET.length !== 95 || BASE85_ALPHABET.length !== 85) throw new Error('CipherWave alphabet configuration is invalid.')
+if (ALPHABET.length !== 95 || BASE85_ALPHABET.length !== 85) throw new Error('Cipher alphabet configuration is invalid.')
 
 function makeKeyedAlphabet(secretKey: string): string {
   let seed = 0x811c9dc5
