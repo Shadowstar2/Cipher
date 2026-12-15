@@ -1,0 +1,1 @@
+export default { content: ['./index.html', './src/**/*.{ts,tsx}'], theme: { extend: { fontFamily: { mono: ['ui-monospace', 'Cascadia Code', 'monospace'], sans: ['ui-sans-serif', 'system-ui', 'sans-serif'] }, colors: { ink: '#090d16', panel: '#111827', mint: '#6ee7c2' } } }, plugins: [] }
