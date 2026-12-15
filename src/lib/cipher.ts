@@ -41,7 +41,7 @@ export function decryptPipeline(ciphertext: string, secretKey: string, amp: numb
   validateParameters(amp, freq)
   if (!ciphertext) return ''
   const alphabet = makeKeyedAlphabet(secretKey)
-  const indices = new Map([...alphabet].map((char, index) => [char, index]))
+  const indices = new Map<string, number>([...alphabet].map((char, index): [string, number] => [char, index]))
   let packed = 0n
   for (const char of ciphertext) {
     const digit = indices.get(char)
