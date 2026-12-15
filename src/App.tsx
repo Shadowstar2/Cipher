@@ -7,8 +7,8 @@ type Mode = 'encrypt' | 'decrypt'
 
 function SiteHeader() {
   return <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-    <a href="/home" className="flex items-center gap-3" aria-label="Cipher home"><span className="grid h-10 w-10 place-items-center rounded-xl border border-mint/25 bg-mint/10 text-mint"><Waves size={21}/></span><span><span className="block font-semibold tracking-tight text-white">Cipher</span><span className="text-[10px] uppercase tracking-[.22em] text-slate-500">WAVE ENCRYPTION LAB</span></span></a>
-    <nav aria-label="Main navigation" className="flex items-center gap-4 text-xs text-slate-400 sm:gap-6"><a href="/home" className="transition hover:text-mint">Home</a><a href="/changelog" className="transition hover:text-mint">Changelog</a><a href="/terms" className="transition hover:text-mint">Terms</a></nav>
+    <a href="/" className="flex items-center gap-3" aria-label="Cipher home"><span className="grid h-10 w-10 place-items-center rounded-xl border border-mint/25 bg-mint/10 text-mint"><Waves size={21}/></span><span><span className="block font-semibold tracking-tight text-white">Cipher</span><span className="text-[10px] uppercase tracking-[.22em] text-slate-500">WAVE ENCRYPTION LAB</span></span></a>
+    <nav aria-label="Main navigation" className="flex items-center gap-4 text-xs text-slate-400 sm:gap-6"><a href="/" className="transition hover:text-mint">Home</a><a href="/changelog" className="transition hover:text-mint">Changelog</a><a href="/terms" className="transition hover:text-mint">Terms</a></nav>
   </header>
 }
 
