@@ -28,4 +28,6 @@ Create a Pages project connected to this repository and configure:
 
 The `public/_redirects` file enables client-side SPA routes. The `public/_headers` file adds basic browser security headers. No server-side runtime or environment variables are required.
 
+The application is available at `/home`, with the project history at `/changelog` and the adapted terms at `/terms`. The root path also renders the home application.
+
 To build locally, run `npm run build`; Vite writes the deployable site to `dist/`. You can inspect it using `npm run preview`.
