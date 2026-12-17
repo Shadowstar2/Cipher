@@ -23,12 +23,14 @@ function validateParameters(amp: number, freq: number) {
 
 export function encryptPipeline(input: string, secretKey: string, amp: number, freq: number, patristocrat = false): EncryptResult {
   validateParameters(amp, freq)
-  const source = patristocrat ? input.replace(/\s/gu, '') : input
-  const normalizedText = [...source].map(char => ALPHABET.includes(char) ? char : ' ').join('')
-  const values = [...normalizedText].map(char => ALPHABET.indexOf(char))
+  const source = patristocrat ? input.replace(/[^\S\r\n]+/gu, '') : input
+  const normalizedText = [...source].map(char => char === '\n' || char === '\r' ? char : ALPHABET.includes(char) ? char : ' ').join('')
+  // Escape line endings and the marker so they remain reversible in the printable alphabet.
+  const encodedText = [...normalizedText].map(char => char === '\n' ? '~n' : char === '\r' ? '~r' : char === '~' ? '~~' : char).join('')
+  const values = [...encodedText].map(char => ALPHABET.indexOf(char))
   const hex = values.map(value => value.toString(16).toUpperCase().padStart(2, '0')).join(' ')
   const binary = values.map(value => value.toString(2).padStart(8, '0')).join(' ')
-  const points = values.map((x, index) => ({ index, char: normalizedText[index], inputVal: x, transformedVal: ((x + waveOffset(amp, freq, index)) % 95 + 95) % 95 }))
+  const points = values.map((x, index) => ({ index, char: encodedText[index], inputVal: x, transformedVal: ((x + waveOffset(amp, freq, index)) % 95 + 95) % 95 }))
   let packed = 1n
   for (const { transformedVal } of points) packed = packed * 95n + BigInt(transformedVal)
   const alphabet = makeKeyedAlphabet(secretKey)
@@ -53,7 +55,18 @@ export function decryptPipeline(ciphertext: string, secretKey: string, amp: numb
   while (packed > 1n) { reversed.push(Number(packed % 95n)); packed /= 95n }
   const transformed = reversed.reverse()
   const values = transformed.map((value, index) => ((value - waveOffset(amp, freq, index)) % 95 + 95) % 95)
-  return values.map(value => ALPHABET[value]).join('')
+  const encodedText = values.map(value => ALPHABET[value]).join('')
+  let plaintext = ''
+  for (let i = 0; i < encodedText.length; i++) {
+    const char = encodedText[i]
+    if (char !== '~') { plaintext += char; continue }
+    const escape = encodedText[++i]
+    if (escape === 'n') plaintext += '\n'
+    else if (escape === 'r') plaintext += '\r'
+    else if (escape === '~') plaintext += '~'
+    else throw new Error('Ciphertext contains an invalid line-break escape.')
+  }
+  return plaintext
 }
 
 export function generateSecretKey(): string {
