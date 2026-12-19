@@ -1,103 +1,17 @@
-import { useMemo, useState } from 'react'
-import { Activity, ArrowDown, ArrowLeftRight, Check, Copy, Eye, EyeOff, LockKeyhole, RefreshCw, SlidersHorizontal, UnlockKeyhole, Waves } from 'lucide-react'
-import WaveGraph from './components/WaveGraph'
-import { decryptPipeline, encryptPipeline, generateSecretKey, type EncryptResult } from './lib/cipher'
-
-type Mode = 'encrypt' | 'decrypt'
-
-function SiteHeader() {
-  return <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-5">
-    <a href="/" className="flex items-center gap-3" aria-label="Cipher home"><span className="grid h-10 w-10 place-items-center rounded-xl border border-mint/25 bg-mint/10 text-mint"><Waves size={21}/></span><span><span className="block font-semibold tracking-tight text-white">Cipher</span><span className="text-[10px] uppercase tracking-[.22em] text-slate-500">WAVE ENCRYPTION LAB</span></span></a>
-    <nav aria-label="Main navigation" className="flex items-center gap-4 text-xs text-slate-400 sm:gap-6"><a href="/" className="transition hover:text-mint">Home</a><a href="/changelog" className="transition hover:text-mint">Changelog</a><a href="/terms" className="transition hover:text-mint">Terms</a></nav>
-  </header>
-}
-
-function TermsPage() {
-  return <main className="min-h-screen px-4 pb-12 pt-7 sm:px-7 lg:px-10"><div className="mx-auto max-w-[1100px]"><SiteHeader/><article className="legal-copy mx-auto max-w-3xl">
-    <p className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-mint">Shadow Software</p><h1 className="mb-2 text-3xl font-semibold tracking-tight text-white">Terms of Service</h1><p className="mb-8 text-sm text-slate-500">Effective Date: November 25, 2026</p>
-    <p>Welcome to Cipher, a browser-based text transformation and visualization tool provided by Shadow Software (“we,” “us,” or “our”). By accessing or using Cipher (the “Service”), you agree to these Terms. If you do not agree, do not use the Service.</p>
-    <h2>1. What Cipher does</h2><p>Cipher maps text through a custom alphabet, applies a reversible mathematical wave transform, and encodes the result using a keyed Base85 alphabet. It is provided for learning, experimentation, and demonstration.</p>
-    <h2>2. Not professional-grade security</h2><p>Cipher is not professional-grade cryptographic software and does not provide secure encryption. Its custom alphabet, reversible wave transform, and keyed Base85 encoding are not designed or validated to protect information from a capable attacker. The key changes the encoding alphabet; it does not turn this tool into a secure cipher.</p><p>Do not rely on Cipher to protect passwords, authentication credentials, personal, financial, medical, business, confidential, or regulated information. Do not use it as the security control for a production system. Use established, reviewed cryptographic software for real security needs. Cipher is provided without security guarantees, audits, certifications, or professional support.</p>
-    <h2>3. Acceptable use</h2><p>You agree to use the Service responsibly and in compliance with applicable law. You may not use it to create, transmit, or facilitate unlawful or harmful content, fraud, credential theft, malware, unauthorized access, or infringement of another person’s rights, or to disrupt or abuse the Service or its hosting infrastructure.</p>
-    <h2>4. Privacy and technical data</h2><p>Text and keys entered into the current application are processed in your browser and are not intentionally sent to Cipher’s application server. The site’s hosting and network providers may process ordinary connection and diagnostic data, such as IP address, request time, and routing information, to deliver and protect the site. Avoid entering sensitive information regardless; browser extensions, device software, or a compromised device may observe what you enter.</p>
-    <h2>5. Ownership and license</h2><p>Cipher’s source code is made available under the MIT License included with the project. Nothing in these Terms removes rights granted by that license. Third-party names and materials remain the property of their respective owners.</p>
-    <h2>6. Availability and changes</h2><p>We may modify, suspend, or discontinue the Service at any time. We do not guarantee uninterrupted availability, compatibility, correctness, or preservation of data. You are responsible for keeping copies of anything you need.</p>
-    <h2>7. Disclaimer and limitation of liability</h2><p>THE SERVICE IS PROVIDED “AS IS” AND “AS AVAILABLE,” WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, AVAILABILITY, AND NON-INFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY LAW, SHADOW SOFTWARE AND ITS CONTRIBUTORS WILL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR FOR LOSS OF DATA, PROFITS, OR SECURITY ARISING FROM OR RELATED TO YOUR USE OF THE SERVICE.</p>
-    <h2>8. Your responsibility</h2><p>You are responsible for your use of the Service and for ensuring that it is appropriate for your needs. To the extent permitted by law, you agree to be responsible for claims arising from your unlawful use of the Service or violation of these Terms.</p>
-    <h2>9. Governing law</h2><p>These Terms are governed by the laws of the Commonwealth of Massachusetts, United States, without regard to conflict-of-law rules.</p>
-    <h2>10. Updates</h2><p>We may update these Terms by posting a revised version here with a new effective date. Continued use of the Service after an update means you accept the updated Terms.</p>
-    <p className="mt-8 border-t border-slate-800 pt-5 text-xs text-slate-500">Cipher is an experimental educational tool, not a substitute for professional security engineering or legal advice.</p>
-  </article></div></main>
-}
-
-function ChangelogPage() {
-  return <main className="min-h-screen px-4 pb-12 pt-7 sm:px-7 lg:px-10"><div className="mx-auto max-w-[1100px]"><SiteHeader/><article className="mx-auto max-w-3xl">
-    <p className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-mint">Release history</p><h1 className="mb-2 text-3xl font-semibold tracking-tight text-white">Changelog</h1><p className="mb-8 text-sm text-slate-400">Product updates and changes to Cipher.</p>
-    <section className="panel mb-5 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-white">Initial release</h2><time dateTime="2026-12-14" className="font-mono text-xs text-mint">December 14, 2026</time></div><ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Added the reversible four-stage pipeline: custom 95-symbol indexing, hex and binary inspection, modular sine-wave transform, and keyed Base85 output.</li><li>Added side-by-side message input and output, with key and wave controls kept visible alongside.</li><li>Added an interactive wave graph, stage inspection, copy controls, generated keys, and a round-trip swap action.</li><li>Made the key required and left the message and key blank by default.</li><li>Added a visible warning that this is educational obfuscation, not secure or professional-grade encryption.</li><li>Added Home, Changelog, and Terms pages.</li></ul></section>
-    <section className="panel mb-5 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-white">Line break preservation</h2><time dateTime="2026-12-16" className="font-mono text-xs text-mint">December 16, 2026</time></div><ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Preserved LF and CR line endings through encryption and decryption with reversible printable escapes.</li><li>Escaped literal tildes to keep the line break markers unambiguous.</li><li>Updated Patristocrat mode to remove horizontal whitespace while retaining line breaks.</li></ul></section>
-    <p className="text-xs text-slate-500">Cipher is actively developed. This changelog may be updated as the project changes.</p>
-  </article></div></main>
-}
+import { useState } from 'react'
+import HomeSelector, { type AppView } from './components/HomeSelector'
+import SecureMode from './components/SecureMode'
+import WaveLab, { ChangelogPage, TermsPage } from './components/WaveLab'
 
 function App() {
-  const [mode, setMode] = useState<Mode>('encrypt')
-  const [input, setInput] = useState('')
-  const [key, setKey] = useState('')
-  const [amp, setAmp] = useState(25)
-  const [freq, setFreq] = useState(0.8)
-  const [patristocrat, setPatristocrat] = useState(false)
-  const [showKey, setShowKey] = useState(false)
-  const [copied, setCopied] = useState('')
-  const result = useMemo<EncryptResult>(() => key ? encryptPipeline(input, key, amp, freq, patristocrat) : { normalizedText: '', hex: '', binary: '', points: [], ciphertext: '' }, [input, key, amp, freq, patristocrat])
-  const decrypted = useMemo(() => { if (mode !== 'decrypt' || !key) return ''; try { return decryptPipeline(input, key, amp, freq) } catch { return '' } }, [mode, input, key, amp, freq])
-  const decryptError = mode === 'decrypt' && input && !key ? 'Enter or generate a key to decrypt.' : mode === 'decrypt' && input && !decrypted ? 'Unable to decode. Check the key, wave settings, and ciphertext.' : ''
-  const output = mode === 'encrypt' ? (input && key ? result.ciphertext : '') : decrypted
-  const copy = async (value: string, name: string) => { try { await navigator.clipboard.writeText(value); setCopied(name); window.setTimeout(() => setCopied(''), 1600) } catch { setCopied('') } }
-  const changeMode = (nextMode: Mode) => { if (nextMode !== mode) setInput(''); setMode(nextMode) }
-  const swap = () => { setInput(output); setMode(mode === 'encrypt' ? 'decrypt' : 'encrypt') }
-  const countBytes = result.binary ? result.binary.split(' ').length : 0
-  const path = window.location.pathname.replace(/\/$/, '') || '/home'
+  const [view, setView] = useState<AppView>('home')
+  const path = window.location.pathname.replace(/\/$/, '')
+
   if (path === '/terms') return <TermsPage/>
   if (path === '/changelog') return <ChangelogPage/>
-  return <main className="min-h-screen px-4 pb-12 pt-7 sm:px-7 lg:px-10">
-    <div className="mx-auto max-w-[1440px]">
-      <SiteHeader/>
-
-      <section className="mb-7 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end"><div><div className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.2em] text-mint"><Activity size={14}/> Cryptographic playground</div><h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Encode a signal.<br className="sm:hidden"/> <span className="text-slate-500">Shape its wave.</span></h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">A four-stage transform that maps text to indices, shifts each value through a modular sine wave, then packs the result into keyed Base85.</p></div>
-        <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900/70 p-1"><button onClick={() => changeMode('encrypt')} className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm transition ${mode === 'encrypt' ? 'bg-mint text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'}`}><LockKeyhole size={15}/>Encrypt</button><button onClick={() => changeMode('decrypt')} className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm transition ${mode === 'decrypt' ? 'bg-mint text-slate-950 font-semibold' : 'text-slate-400 hover:text-white'}`}><UnlockKeyhole size={15}/>Decrypt</button></div>
-      </section>
-
-      {!key && <div role="status" className="mb-4 flex items-center gap-3 rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-3 text-sm text-amber-100"><LockKeyhole size={17} className="shrink-0 text-amber-300"/><span><strong className="font-semibold">Secret key required.</strong> Enter a key or use Generate key in Controls to enable encoding and decoding.</span></div>}
-
-      <div className="mb-5 grid items-start gap-5 xl:grid-cols-[300px_minmax(0,1fr)]">
-      <aside className="panel p-5"><div className="mb-5 flex items-center gap-2 text-sm font-semibold text-white"><SlidersHorizontal size={16} className="text-mint"/>Controls</div>
-        <label className="mb-2 block text-xs font-medium text-slate-400" htmlFor="secret">Base85 shuffle key</label><div className="flex gap-2"><div className="relative min-w-0 flex-1"><input id="secret" value={key} onChange={e => setKey(e.target.value)} type={showKey ? 'text' : 'password'} autoComplete="off" className="field w-full pl-3 pr-10 font-mono text-xs" placeholder="Enter or generate a key"/><button aria-label={showKey ? 'Hide key' : 'Show key'} onClick={() => setShowKey(!showKey)} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white">{showKey ? <EyeOff size={15}/> : <Eye size={15}/>}</button></div><button onClick={() => copy(key, 'key')} disabled={!key} title={copied === 'key' ? 'Key copied' : 'Copy key'} aria-label={copied === 'key' ? 'Key copied' : 'Copy key'} className="icon-button disabled:opacity-40">{copied === 'key' ? <Check size={16}/> : <Copy size={16}/>}</button><button onClick={() => setKey(generateSecretKey())} title="Generate random key" aria-label="Generate random key" className="icon-button"><RefreshCw size={16}/></button></div><p className="mt-2 text-[10px] leading-4 text-slate-500">{key ? 'Seeds the Base85 alphabet shuffle. Use the same key and wave settings to decode. This is obfuscation, not secure encryption.' : 'Create a key or use the generate button to enable encoding and decoding.'}</p>
-        <div className="my-5 border-t border-slate-800"/><div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white"><Activity size={15} className="text-mint"/>Wave parameters</div>
-        <div className="mb-5"><div className="mb-2 flex items-center justify-between"><label htmlFor="amp" className="text-xs text-slate-400">Amplitude</label><span className="value">{amp}<small> / 94</small></span></div><input id="amp" type="range" min="1" max="94" value={amp} onChange={e => setAmp(Number(e.target.value))} className="range"/></div>
-        <div><div className="mb-2 flex items-center justify-between"><label htmlFor="freq" className="text-xs text-slate-400">Frequency</label><span className="value">{freq.toFixed(1)}<small> Hz</small></span></div><input id="freq" type="range" min="0.1" max="3" step="0.1" value={freq} onChange={e => setFreq(Number(e.target.value))} className="range"/></div>
-        <div className="my-5 border-t border-slate-800"/><label className="flex cursor-pointer items-center justify-between gap-3"><span><span className="block text-xs font-medium text-slate-300">Patristocrat mode</span><span className="text-[10px] text-slate-500">Remove spaces; preserve line breaks</span></span><input type="checkbox" checked={patristocrat} onChange={e => setPatristocrat(e.target.checked)} className="toggle"/></label>
-      </aside>
-      <section className="panel p-5 sm:p-6">
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Message workspace</h2><button onClick={swap} disabled={!output} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs text-slate-300 transition hover:border-mint/40 hover:text-mint disabled:opacity-40"><ArrowLeftRight size={14}/>Swap output to input</button></div>
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="min-w-0"><div className="mb-3 flex items-center justify-between"><label htmlFor="source" className="text-xs font-semibold uppercase tracking-wider text-slate-300">{mode === 'encrypt' ? 'Plaintext input' : 'Keyed Base85 ciphertext'}</label><span className="font-mono text-[10px] text-slate-500">{[...input].length} CHARS</span></div><textarea id="source" value={input} onChange={e => setInput(e.target.value)} spellCheck={false} className="field min-h-[150px] w-full resize-y font-mono text-sm leading-6" placeholder={mode === 'encrypt' ? 'Type a message to encode…' : 'Paste ciphertext to decode…'}/><p className="mt-2 text-[10px] text-slate-500">{mode === 'encrypt' ? 'Unsupported characters become spaces.' : 'Key and wave settings must match encryption.'}</p></div>
-          <div className="min-w-0"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-xs font-semibold uppercase tracking-wider text-mint">{mode === 'encrypt' ? 'Keyed Base85 output' : 'Plaintext output'}</h3><div className="flex items-center gap-3"><span className="rounded-md border border-mint/20 bg-mint/5 px-2 py-1 font-mono text-[10px] text-mint/80">{mode === 'encrypt' ? `INPUT ${result.normalizedText.length} → OUTPUT ${output.length} CHARS` : `OUTPUT ${output.length} CHARS`}</span><button onClick={() => copy(output, 'output')} disabled={!output} title="Copy output" aria-label={copied === 'output' ? 'Output copied' : 'Copy output'} className="copy-button disabled:opacity-40">{copied === 'output' ? <Check size={14}/> : <Copy size={14}/>}<span>{copied === 'output' ? 'Copied' : 'Copy'}</span></button></div></div><div aria-live="polite" className="code-box min-h-[150px] whitespace-pre-wrap break-all text-sm text-mint">{output || <span className="text-slate-600">{!key ? 'Create or generate a key to begin.' : !input ? 'Enter a message to see the output.' : mode === 'encrypt' ? 'Encoded output appears here…' : 'Decoded text appears here…'}</span>}</div>{decryptError && <p role="alert" className="mt-2 text-xs text-rose-300">{decryptError}</p>}<p className="mt-2 flex items-center gap-2 text-[10px] text-slate-500"><ArrowDown size={12}/>{mode === 'encrypt' ? 'Sentinel-protected base-95 packed as keyed Base85.' : 'Recovered via inverse wave and base-95 unpacking.'}</p></div>
-        </div>
-      </section>
-      </div>
-
-      <div className="space-y-5">
-          {mode === 'encrypt' && key ? <>
-            <div className="grid gap-5 lg:grid-cols-2">
-              <section className="panel p-5"><div className="mb-3 flex items-center justify-between"><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">01</span>Custom hexadecimal</div><button onClick={() => copy(result.hex, 'hex')} aria-label="Copy hexadecimal" className="copy-button">{copied === 'hex' ? <Check size={14}/> : <Copy size={14}/>}<span>{copied === 'hex' ? 'Copied' : 'Copy'}</span></button></div><div className="code-box min-h-[78px]">{result.hex || <span className="text-slate-600">Hex bytes appear here…</span>}</div><p className="mt-3 text-[10px] text-slate-500">95-symbol index → 2-digit hex byte</p></section>
-              <section className="panel p-5"><div className="mb-3 flex items-center justify-between"><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">02</span>8-bit expansion</div><span className="rounded-md border border-slate-700 px-2 py-1 font-mono text-[10px] text-slate-400">{countBytes} BYTES · {countBytes * 8} BITS</span></div><div className="code-box min-h-[78px]">{result.binary || <span className="text-slate-600">Binary stream appears here…</span>}</div><div className="mt-3 flex items-center justify-between text-[10px] text-slate-500"><span>Each symbol padded to 8 bits</span><button onClick={() => copy(result.binary, 'binary')} aria-label="Copy binary" className="copy-button">{copied === 'binary' ? <Check size={14}/> : <Copy size={14}/>}<span>{copied === 'binary' ? 'Copied' : 'Copy'}</span></button></div></section>
-            </div>
-            <section className="panel p-5"><div className="mb-4 flex items-center justify-between"><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">03</span>Modular wave transform</div><span className="rounded-md border border-slate-700 px-2 py-1 font-mono text-[10px] text-slate-400">{result.points.length} POINTS</span></div><WaveGraph points={result.points}/></section>
-            </> : mode === 'encrypt' ? <section className="panel p-5"><div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">01–04</span>Pipeline ready</div><p className="text-sm leading-6 text-slate-400">Create a key or use the generate button in Controls. The transform and math inspector will activate once a key is set.</p></section> : <section className="panel p-5"><div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">↺</span>Reverse transform</div><p className="text-sm leading-6 text-slate-400">Ciphertext is unpacked from keyed Base85, converted back from base 95, then the sine-wave offset is reversed using the selected amplitude and frequency.</p></section>}
-        </div>
-      <footer className="mt-8 flex flex-col gap-3 border-t border-slate-800/80 pt-5 text-[10px] text-slate-600 sm:flex-row sm:items-center sm:justify-between"><span className="inline-flex items-center gap-1.5"><LockKeyhole size={11}/> Client-side only · No network requests</span><span>95-CHAR INDEX <b className="text-slate-500">·</b> SINE MOD 95 <b className="text-slate-500">·</b> KEYED BASE85</span><nav aria-label="Footer navigation" className="flex gap-4"><a href="/changelog" className="hover:text-mint">Changelog</a><a href="/terms" className="hover:text-mint">Terms</a></nav></footer>
-    </div>
-  </main>
+  if (view === 'wave-lab') return <WaveLab onBack={() => setView('home')}/>
+  if (view === 'secure') return <SecureMode onBack={() => setView('home')}/>
+  return <HomeSelector onSelect={setView}/>
 }
 
 export default App

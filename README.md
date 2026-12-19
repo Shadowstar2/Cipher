@@ -1,6 +1,6 @@
 # Cipher
 
-Cipher is a client-side React, Vite, and TypeScript playground for a reversible text transform. It maps symbols through a custom 95-character alphabet, applies a modular sine wave, and packs the values into a keyed Base85 representation. The browser performs all encoding and decoding locally.
+Cipher is a client-side React, Vite, and TypeScript app with two separate modes: an educational Wave Encryption Lab and a Secure Mode that uses the browser's Web Crypto API. Text processing and key derivation happen locally in the browser.
 
 ## The four stages
 
@@ -10,6 +10,12 @@ Cipher is a client-side React, Vite, and TypeScript playground for a reversible 
 4. **Keyed Base85:** a seeded Fisher–Yates shuffle creates the key-specific Base85 alphabet. Transformed values are appended as base-95 digits after a leading `1` sentinel, then the integer is represented in the shuffled base-85 alphabet. The sentinel preserves leading zero-valued symbols.
 
 Line breaks are represented with reversible escapes (`~n` for LF, `~r` for CR, and `~~` for a literal tilde) inside the 95-symbol pipeline, then restored during decryption. Use the same secret key, amplitude, and frequency to decrypt. Patristocrat mode removes horizontal whitespace before encoding while preserving line breaks. The transform is an educational encoding scheme, not modern secure encryption; do not use it to protect sensitive data.
+
+## Secure Mode
+
+Secure Mode derives a non-exportable 256-bit AES-GCM key from the exact UTF-8 passphrase bytes with PBKDF2-HMAC-SHA256 (600,000 iterations) and a fresh 16-byte random salt. Each encryption also uses a fresh 12-byte random nonce and authenticates the fixed `cipher-secure/v1` context plus version byte as additional data. The `cpro1.` payload contains a version byte, salt, nonce, and AES-GCM ciphertext with its authentication tag, encoded as Base64url. A wrong key or altered payload fails authentication.
+
+The optional byte-wave view only inspects the completed encrypted bytes. Keys are kept in component memory and are not sent to an application server or stored for recovery. Use Secure Mode over HTTPS or localhost in a browser that supports Web Crypto.
 
 ## Development
 
