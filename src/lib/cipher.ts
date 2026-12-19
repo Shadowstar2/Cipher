@@ -24,9 +24,9 @@ function validateParameters(amp: number, freq: number) {
 export function encryptPipeline(input: string, secretKey: string, amp: number, freq: number, patristocrat = false): EncryptResult {
   validateParameters(amp, freq)
   const source = patristocrat ? input.replace(/[^\S\r\n]+/gu, '') : input
-  const normalizedText = [...source].map(char => char === '\n' || char === '\r' ? char : ALPHABET.includes(char) ? char : ' ').join('')
-  // Escape line endings and the marker so they remain reversible in the printable alphabet.
-  const encodedText = [...normalizedText].map(char => char === '\n' ? '~n' : char === '\r' ? '~r' : char === '~' ? '~~' : char).join('')
+  const normalizedText = [...source].map(char => char === '\n' || char === '\r' || char === '—' ? char : ALPHABET.includes(char) ? char : ' ').join('')
+  // Escape line endings, em dashes, and the marker so they remain reversible in the printable alphabet.
+  const encodedText = [...normalizedText].map(char => char === '\n' ? '~n' : char === '\r' ? '~r' : char === '—' ? '~m' : char === '~' ? '~~' : char).join('')
   const values = [...encodedText].map(char => ALPHABET.indexOf(char))
   const hex = values.map(value => value.toString(16).toUpperCase().padStart(2, '0')).join(' ')
   const binary = values.map(value => value.toString(2).padStart(8, '0')).join(' ')
@@ -63,6 +63,7 @@ export function decryptPipeline(ciphertext: string, secretKey: string, amp: numb
     const escape = encodedText[++i]
     if (escape === 'n') plaintext += '\n'
     else if (escape === 'r') plaintext += '\r'
+    else if (escape === 'm') plaintext += '—'
     else if (escape === '~') plaintext += '~'
     else throw new Error('Ciphertext contains an invalid line-break escape.')
   }

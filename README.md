@@ -4,12 +4,12 @@ Cipher is a client-side React, Vite, and TypeScript app with two separate modes:
 
 ## The four stages
 
-1. **Index and hex:** each supported symbol maps to its position in the exact custom alphabet (A–Z, a–z, 0–9, space, punctuation), from 0 to 94. Unsupported characters normalize to a space. Line breaks and literal tildes use reversible printable escapes to pass through the 95-symbol stages. Indices are shown as uppercase, two-digit hexadecimal values (`00`–`5E`).
+1. **Index and hex:** each supported symbol maps to its position in the exact custom alphabet (A–Z, a–z, 0–9, space, punctuation), from 0 to 94. Unsupported characters normalize to a space. Line breaks, em dashes, and literal tildes use reversible printable escapes to pass through the 95-symbol stages. Indices are shown as uppercase, two-digit hexadecimal values (`00`–`5E`).
 2. **Binary expansion:** each index is displayed as an eight-bit value. This is a padded representation of the custom index, not the character's ASCII code.
 3. **Modular wave:** for character position `i`, compute `y = (x + floor(amp × sin(freq × i))) mod 95`, normalized to 0–94. Decryption subtracts the same offset at the same position.
 4. **Keyed Base85:** a seeded Fisher–Yates shuffle creates the key-specific Base85 alphabet. Transformed values are appended as base-95 digits after a leading `1` sentinel, then the integer is represented in the shuffled base-85 alphabet. The sentinel preserves leading zero-valued symbols.
 
-Line breaks are represented with reversible escapes (`~n` for LF, `~r` for CR, and `~~` for a literal tilde) inside the 95-symbol pipeline, then restored during decryption. Use the same secret key, amplitude, and frequency to decrypt. Patristocrat mode removes horizontal whitespace before encoding while preserving line breaks. The transform is an educational encoding scheme, not modern secure encryption; do not use it to protect sensitive data.
+Line breaks and em dashes are represented with reversible escapes (`~n` for LF, `~r` for CR, `~m` for an em dash, and `~~` for a literal tilde) inside the 95-symbol pipeline, then restored during decryption. Secure Mode accepts em dashes and other Unicode text as UTF-8 directly. Use the same secret key, amplitude, and frequency to decrypt Wave Lab output. Patristocrat mode removes horizontal whitespace before encoding while preserving line breaks. The Wave Lab transform is an educational encoding scheme, not modern secure encryption; do not use it to protect sensitive data.
 
 ## Secure Mode
 
