@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Activity, ArrowDown, ArrowLeft, ArrowLeftRight, Check, Copy, Eye, EyeOff, LockKeyhole, RefreshCw, SlidersHorizontal, UnlockKeyhole, Waves } from 'lucide-react'
 import WaveGraph from './WaveGraph'
+import SiteFooter from './SiteFooter'
 import { decryptPipeline, encryptPipeline, generateSecretKey, type EncryptResult } from '../lib/cipher'
 
 type Mode = 'encrypt' | 'decrypt'
@@ -27,18 +28,17 @@ export function TermsPage() {
     <h2>9. Governing law</h2><p>These Terms are governed by the laws of the Commonwealth of Massachusetts, United States, without regard to conflict-of-law rules.</p>
     <h2>10. Updates</h2><p>We may update these Terms by posting a revised version here with a new effective date. Continued use of the Service after an update means you accept the updated Terms.</p>
     <p className="mt-8 border-t border-slate-800 pt-5 text-xs text-slate-500">Cipher is an experimental educational tool, not a substitute for professional security engineering or legal advice.</p>
-  </article></div></main>
+  </article><SiteFooter/></div></main>
 }
 
 export function ChangelogPage() {
   return <main className="min-h-screen px-4 pb-12 pt-7 sm:px-7 lg:px-10"><div className="mx-auto max-w-[1100px]"><SiteHeader/><article className="mx-auto max-w-3xl">
     <p className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-mint">Release history</p><h1 className="mb-2 text-3xl font-semibold tracking-tight text-white">Changelog</h1><p className="mb-8 text-sm text-slate-400">Product updates and changes to Cipher.</p>
-    <section className="panel mb-5 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-white">Em dash support</h2><time dateTime="2026-12-19" className="font-mono text-xs text-mint">December 19, 2026</time></div><ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Preserved em dashes through the Wave Lab with a reversible printable escape.</li><li>Secure Mode accepts em dashes and other Unicode text directly as UTF-8.</li></ul></section>
-    <section className="panel mb-5 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-white">Secure Mode</h2><time dateTime="2026-12-19" className="font-mono text-xs text-mint">December 19, 2026</time></div><ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Added a separate Web Crypto mode with PBKDF2-SHA256 and AES-256-GCM authenticated encryption.</li><li>Added versioned, self-contained Base64url payloads with fresh random salt and nonce values.</li><li>Added wrong-key and tamper error handling, random key generation, ciphertext inspection, and a byte-wave preview.</li></ul></section>
+    <section className="panel mb-5 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-white">Cipher Secure · v1.1.0</h2><time dateTime="2026-12-19" className="font-mono text-xs text-mint">December 19, 2026</time></div><ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Added Secure Mode using PBKDF2-SHA256 and AES-256-GCM authenticated encryption.</li><li>Added versioned Base64url payloads with fresh random salt and nonce values, plus wrong-key and tamper error handling.</li><li>Added high-entropy key generation, ciphertext inspection, and an optional byte-wave preview.</li><li>Preserved em dashes and line breaks in the Wave Lab while keeping its original visual transform.</li></ul></section>
     <section className="panel mb-5 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-white">Line break preservation</h2><time dateTime="2026-12-16" className="font-mono text-xs text-mint">December 16, 2026</time></div><ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Preserved LF and CR line endings through encryption and decryption with reversible printable escapes.</li><li>Escaped literal tildes to keep the line break markers unambiguous.</li><li>Updated Patristocrat mode to remove horizontal whitespace while retaining line breaks.</li></ul></section>
     <section className="panel mb-5 p-5 sm:p-6"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="text-lg font-semibold text-white">Initial release</h2><time dateTime="2026-12-14" className="font-mono text-xs text-mint">December 14, 2026</time></div><ul className="list-disc space-y-2 pl-5 text-sm leading-6 text-slate-300"><li>Added the reversible four-stage pipeline: custom 95-symbol indexing, hex and binary inspection, modular sine-wave transform, and keyed Base85 output.</li><li>Added side-by-side message input and output, with key and wave controls kept visible alongside.</li><li>Added an interactive wave graph, stage inspection, copy controls, generated keys, and a round-trip swap action.</li><li>Made the key required and left the message and key blank by default.</li><li>Added a visible warning that this is educational obfuscation, not secure or professional-grade encryption.</li><li>Added Home, Changelog, and Terms pages.</li></ul></section>
     <p className="text-xs text-slate-500">Cipher is actively developed. This changelog may be updated as the project changes.</p>
-  </article></div></main>
+  </article><SiteFooter/></div></main>
 }
 
 function WaveLab({ onBack }: { onBack: () => void }) {
@@ -94,7 +94,8 @@ function WaveLab({ onBack }: { onBack: () => void }) {
             <section className="panel p-5"><div className="mb-4 flex items-center justify-between"><div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">03</span>Modular wave transform</div><span className="rounded-md border border-slate-700 px-2 py-1 font-mono text-[10px] text-slate-400">{result.points.length} POINTS</span></div><WaveGraph points={result.points}/></section>
             </> : mode === 'encrypt' ? <section className="panel p-5"><div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">01–04</span>Pipeline ready</div><p className="text-sm leading-6 text-slate-400">Create a key or use the generate button in Controls. The transform and math inspector will activate once a key is set.</p></section> : <section className="panel p-5"><div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300"><span className="stage">↺</span>Reverse transform</div><p className="text-sm leading-6 text-slate-400">Ciphertext is unpacked from keyed Base85, converted back from base 95, then the sine-wave offset is reversed using the selected amplitude and frequency.</p></section>}
         </div>
-      <footer className="mt-8 flex flex-col gap-3 border-t border-slate-800/80 pt-5 text-[10px] text-slate-600 sm:flex-row sm:items-center sm:justify-between"><span className="inline-flex items-center gap-1.5"><LockKeyhole size={11}/> Client-side only · No network requests</span><span>95-CHAR INDEX <b className="text-slate-500">·</b> SINE MOD 95 <b className="text-slate-500">·</b> KEYED BASE85</span><nav aria-label="Footer navigation" className="flex gap-4"><a href="/changelog" className="hover:text-mint">Changelog</a><a href="/terms" className="hover:text-mint">Terms</a></nav></footer>
+      <footer className="mt-8 flex flex-col gap-2 text-[10px] text-slate-600 sm:flex-row sm:items-center sm:justify-between"><span className="inline-flex items-center gap-1.5"><LockKeyhole size={11}/> Client-side only · No network requests</span><span>95-CHAR INDEX <b className="text-slate-500">·</b> SINE MOD 95 <b className="text-slate-500">·</b> KEYED BASE85</span></footer>
+      <SiteFooter/>
     </div>
   </main>
 }

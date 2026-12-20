@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowLeftRight, Check, Copy, Eye, EyeOff, KeyRound, LockKeyhole, RefreshCw, ShieldAlert, ShieldCheck, UnlockKeyhole } from 'lucide-react'
 import { decryptSecure, encryptSecure, generateSecureKey, inspectCiphertext, secureCryptoAvailable } from '../lib/secureCipher'
+import SiteFooter from './SiteFooter'
 
 type Mode = 'encrypt' | 'decrypt'
 type Props = { onBack: () => void }
@@ -105,7 +106,8 @@ export default function SecureMode({ onBack }: Props) {
           {inspection && mode === 'encrypt' && <details className="mt-5 border-t border-slate-800 pt-4"><summary className="cursor-pointer text-xs font-medium text-slate-300 marker:text-mint hover:text-mint">Ciphertext Byte Wave</summary><div className="mt-4"><div className="mb-2 flex flex-wrap justify-between gap-2 font-mono text-[10px] text-slate-500"><span>{inspection.byteLength} ENCRYPTED BYTES · {inspection.samples.length} SAMPLES</span><span>SHANNON ENTROPY {inspection.entropyBits.toFixed(2)} BITS/BYTE</span></div><div className="overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/70 p-2"><svg viewBox="0 0 1000 120" role="img" aria-label="Visual waveform of encrypted ciphertext byte values" className="h-36 min-w-[500px] w-full"><line x1="0" x2="1000" y1="64" y2="64" stroke="#263244" strokeDasharray="4 6"/><polyline points={wavePoints} fill="none" stroke="#6ee7c2" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/></svg></div><p className="mt-2 text-[10px] leading-4 text-slate-500">Visualization only. These samples are read from the finished encrypted payload and do not affect cryptography.</p></div></details>}
         </section>
       </div>
-      <footer className="mt-8 border-t border-slate-800/80 pt-5 text-[10px] leading-5 text-slate-600">Processed locally with Web Crypto. No account or server-side key storage.</footer>
+      <p className="mt-8 text-[10px] leading-5 text-slate-600">Processed locally with Web Crypto. No account or server-side key storage.</p>
+      <SiteFooter/>
     </div>
   </main>
 }

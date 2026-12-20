@@ -1,4 +1,5 @@
 import { ArrowRight, ShieldCheck, Waves } from 'lucide-react'
+import SiteFooter from './SiteFooter'
 
 export type AppView = 'home' | 'wave-lab' | 'secure'
 type Props = { onSelect: (view: AppView) => void }
@@ -27,7 +28,8 @@ export default function HomeSelector({ onSelect }: Props) {
         </button>
       </div>
 
-      <footer className="mt-10 border-t border-slate-800/80 pt-5 text-xs leading-5 text-slate-500">Secure Mode uses authenticated encryption in your browser. Your passphrase is never stored or sent to a Cipher server.</footer>
+      <p className="mt-10 text-center text-xs leading-5 text-slate-500">Secure Mode uses authenticated encryption in your browser. Your passphrase is never stored or sent to a Cipher server.</p>
+      <SiteFooter/>
     </div>
   </main>
 }
