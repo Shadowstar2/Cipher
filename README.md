@@ -36,4 +36,6 @@ The `public/_redirects` file enables client-side SPA routes. The `public/_header
 
 The site root (`/`) is the home page. The project history is at `/changelog`, and the adapted terms are at `/terms`.
 
+Security issues can be reported using the process in [SECURITY.md](SECURITY.md).
+
 To build locally, run `npm run build`; Vite writes the deployable site to `dist/`. You can inspect it using `npm run preview`.
