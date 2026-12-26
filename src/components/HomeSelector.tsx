@@ -23,7 +23,7 @@ export default function HomeSelector({ onSelect }: Props) {
 
         <button onClick={() => onSelect('secure')} className="group panel flex min-h-[270px] flex-col p-6 text-left transition hover:-translate-y-0.5 hover:border-mint/40 hover:shadow-[0_20px_54px_-36px_rgba(110,231,194,.36)] sm:p-8">
           <div className="mb-7 flex w-full items-start justify-between"><span className="grid h-12 w-12 place-items-center rounded-xl border border-mint/25 bg-mint/10 text-mint"><ShieldCheck size={23}/></span><span className="rounded-full border border-mint/25 bg-mint/5 px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-mint">Production-Grade</span></div>
-          <h2 className="text-xl font-semibold text-white">Secure Mode <span className="text-slate-500">(AEAD)</span></h2><p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">Real browser cryptography using Web Crypto (PBKDF2-SHA256 + AES-256-GCM) with your own custom key.</p>
+          <h2 className="text-xl font-semibold text-white">Secure Mode <span className="text-slate-500">(AEAD)</span></h2><p className="mt-3 max-w-xl text-sm leading-6 text-slate-400">Real browser cryptography using Argon2id and Web Crypto (AES-256-GCM) with your own custom key.</p>
           <span className="mt-auto flex items-center gap-2 pt-7 text-sm font-medium text-mint">Open Secure Mode <ArrowRight size={16} className="transition group-hover:translate-x-1"/></span>
         </button>
       </div>

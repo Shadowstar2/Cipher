@@ -13,7 +13,7 @@ Line breaks and em dashes are represented with reversible escapes (`~n` for LF, 
 
 ## Secure Mode
 
-Secure Mode derives a non-exportable 256-bit AES-GCM key from the exact UTF-8 passphrase bytes with PBKDF2-HMAC-SHA256 (600,000 iterations) and a fresh 16-byte random salt. Each encryption also uses a fresh 12-byte random nonce and authenticates the fixed `cipher-secure/v1` context plus version byte as additional data. The `cpro1.` payload contains a version byte, salt, nonce, and AES-GCM ciphertext with its authentication tag, encoded as Base64url. A wrong key or altered payload fails authentication.
+Secure Mode derives a non-exportable 256-bit AES-GCM key from the exact UTF-8 passphrase bytes using Argon2id (64 MiB memory, 2 iterations, parallelism 1, via `hash-wasm` WebAssembly running in a Web Worker) and a fresh 16-byte random salt. Each encryption also uses a fresh 12-byte random nonce and authenticates the `cipher-secure/v2` context plus the full payload header (version, KDF ID, parameters, salt, and nonce) as additional data. The `cpro2.` payload encodes that header and the AES-GCM ciphertext with its authentication tag as Base64url. Legacy `cpro1.` payloads (PBKDF2-HMAC-SHA256, 600,000 iterations) remain decryptable for backward compatibility. A wrong key or altered payload fails authentication.
 
 The optional byte-wave view only inspects the completed encrypted bytes. Keys are kept in component memory and are not sent to an application server or stored for recovery. Use Secure Mode over HTTPS or localhost in a browser that supports Web Crypto.
 

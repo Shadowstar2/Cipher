@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowLeft, ArrowLeftRight, Check, Copy, Eye, EyeOff, KeyRound, LockKeyhole, RefreshCw, ShieldAlert, ShieldCheck, UnlockKeyhole } from 'lucide-react'
-import { decryptSecure, encryptSecure, generateSecureKey, inspectCiphertext, secureCryptoAvailable } from '../lib/secureCipher'
+import { decryptSecure, encryptSecure, generateSecureKey, inspectCiphertext, isSecurePayload, secureCryptoAvailable } from '../lib/secureCipher'
 import SiteFooter from './SiteFooter'
 
 type Mode = 'encrypt' | 'decrypt'
@@ -17,7 +17,7 @@ export default function SecureMode({ onBack }: Props) {
   const [copied, setCopied] = useState(false)
   const [keyCopied, setKeyCopied] = useState(false)
   const supported = secureCryptoAvailable()
-  const inspection = useMemo(() => output.startsWith('cpro1.') ? inspectCiphertext(output) : null, [output])
+  const inspection = useMemo(() => isSecurePayload(output) ? inspectCiphertext(output) : null, [output])
   const shortKey = key.length > 0 && [...key].length < 12
 
   const selectMode = (nextMode: Mode) => {
@@ -77,7 +77,7 @@ export default function SecureMode({ onBack }: Props) {
         <button onClick={onBack} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-3 py-2 text-xs text-slate-300 transition hover:border-mint/40 hover:text-mint"><ArrowLeft size={14}/>Back to Cipher Home</button>
       </header>
 
-      <section className="mb-6 flex flex-wrap items-end justify-between gap-5"><div><div className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.2em] text-mint"><ShieldCheck size={14}/> Secure Mode · AES-GCM</div><h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Authenticated encryption<span className="text-slate-500">.</span></h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Encrypt in your browser with AES-256-GCM and a key derived from your passphrase using PBKDF2-SHA256.</p></div>
+      <section className="mb-6 flex flex-wrap items-end justify-between gap-5"><div><div className="mb-3 flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.2em] text-mint"><ShieldCheck size={14}/> Secure Mode · AES-GCM</div><h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Authenticated encryption<span className="text-slate-500">.</span></h1><p className="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Encrypt in your browser with AES-256-GCM and a key derived from your passphrase using Argon2id.</p></div>
         <div className="inline-flex rounded-xl border border-slate-800 bg-slate-900/70 p-1"><button onClick={() => selectMode('encrypt')} className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm transition ${mode === 'encrypt' ? 'bg-mint font-semibold text-slate-950' : 'text-slate-400 hover:text-white'}`}><LockKeyhole size={15}/>Encrypt</button><button onClick={() => selectMode('decrypt')} className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm transition ${mode === 'decrypt' ? 'bg-mint font-semibold text-slate-950' : 'text-slate-400 hover:text-white'}`}><UnlockKeyhole size={15}/>Decrypt</button></div>
       </section>
 
@@ -96,7 +96,7 @@ export default function SecureMode({ onBack }: Props) {
         <section className="panel min-w-0 p-5 sm:p-6">
           <div className="mb-4 flex items-center justify-between"><h2 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Secure message</h2><button onClick={swap} disabled={!output || busy} className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/60 px-3 py-2 text-xs text-slate-300 transition hover:border-mint/40 hover:text-mint disabled:opacity-40"><ArrowLeftRight size={14}/>Swap output to input</button></div>
           <div className="grid gap-5 md:grid-cols-2">
-            <div className="min-w-0"><div className="mb-3 flex items-center justify-between"><label htmlFor="secure-source" className="text-xs font-semibold uppercase tracking-wider text-slate-300">{mode === 'encrypt' ? 'Plaintext' : 'Secure payload'}</label><span className="font-mono text-[10px] text-slate-500">{new TextEncoder().encode(input).length} BYTES</span></div><textarea id="secure-source" value={input} onChange={event => { setInput(event.target.value); setOutput(''); setError('') }} spellCheck={false} className="field min-h-[180px] w-full resize-y font-mono text-sm leading-6" placeholder={mode === 'encrypt' ? 'Type or paste text to encrypt…' : 'Paste a cpro1. payload to decrypt…'}/></div>
+            <div className="min-w-0"><div className="mb-3 flex items-center justify-between"><label htmlFor="secure-source" className="text-xs font-semibold uppercase tracking-wider text-slate-300">{mode === 'encrypt' ? 'Plaintext' : 'Secure payload'}</label><span className="font-mono text-[10px] text-slate-500">{new TextEncoder().encode(input).length} BYTES</span></div><textarea id="secure-source" value={input} onChange={event => { setInput(event.target.value); setOutput(''); setError('') }} spellCheck={false} className="field min-h-[180px] w-full resize-y font-mono text-sm leading-6" placeholder={mode === 'encrypt' ? 'Type or paste text to encrypt…' : 'Paste a cpro2. or cpro1. payload to decrypt…'}/></div>
             <div className="min-w-0"><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 className="text-xs font-semibold uppercase tracking-wider text-mint">Output</h3><div className="flex items-center gap-3"><span className="rounded-md border border-mint/20 bg-mint/5 px-2 py-1 font-mono text-[10px] text-mint/80">{busy ? 'WORKING' : !output ? 'READY' : mode === 'encrypt' ? 'ENCRYPTED' : 'DECRYPTED'}{output ? ` · ${output.length} CHARS` : ''}</span><button onClick={copyOutput} disabled={!output || busy} title="Copy output" aria-label={copied ? 'Output copied' : 'Copy output'} className="copy-button disabled:opacity-40">{copied ? <Check size={14}/> : <Copy size={14}/>}<span>{copied ? 'Copied' : 'Copy'}</span></button></div></div><div aria-live="polite" className="code-box min-h-[180px] whitespace-pre-wrap break-all text-sm text-mint">{output || <span className="text-slate-600">{mode === 'encrypt' ? 'Encrypted output appears here…' : 'Decrypted text appears here…'}</span>}</div></div>
           </div>
 
